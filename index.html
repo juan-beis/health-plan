@@ -640,6 +640,16 @@ dialog[open]{animation:fadeUp .35s var(--ease)}
 .calc input,.calc select{background:var(--surface)}
 .calc-out{margin-top:10px;font-size:.9rem}
 .bk-note{margin:0 0 12px;font-size:.9rem;color:var(--ink2)}
+.sy-label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;font-weight:700;color:var(--ink2)}
+.sy-label input{background:var(--surface)}
+.sy-state{margin:0 0 10px;font-size:.9rem;font-weight:700}
+.sy-state.ok{color:var(--food)}.sy-state.warn{color:var(--amber)}.sy-state.off{color:var(--ink2)}
+.sync-btn{position:relative}
+.sync-btn.off{opacity:.6}
+.sync-btn::after{content:"";position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:50%;border:2px solid var(--surface);background:transparent}
+.sync-btn.ok::after{background:var(--food)}.sync-btn.warn::after{background:var(--amber)}.sync-btn.busy::after{background:var(--sleep);animation:syPulse 1s ease-in-out infinite}
+@keyframes syPulse{50%{transform:scale(.55);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sync-btn.busy::after{animation:none}}
 .bk-row{display:flex;flex-wrap:wrap;gap:8px}
 .bk-file{position:relative;overflow:hidden;cursor:pointer}
 .bk-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
@@ -669,6 +679,7 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
       <button class="next-up" id="nextUp" type="button"></button>
     </div>
     <div class="hero-actions">
+      <button class="icon-btn sync-btn off" id="syncBtn" type="button" aria-label="Sync">☁️</button>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙</button>
       <button class="btn ghost sm" id="targetsBtn" type="button">⚙️ Targets</button>
     </div>
@@ -677,7 +688,7 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
   <!-- ================= KPI TRACKER ================= -->
   <div class="kpi-title reveal">
     <h2>Today’s tracker</h2>
-    <span class="muted small">Saved on this device · resets every day</span>
+    <span class="muted small" id="saveNote">Saved on this device · resets every day</span>
   </div>
   <section class="kpi-grid" aria-label="KPI tracker">
     <article class="card kpi score reveal" data-c="food">
@@ -1025,7 +1036,7 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
   </section>
   </main>
 
-  <footer>Built for you · Data stays in this browser · Not medical advice — check with your doctor before big changes.</footer>
+  <footer>Built for you · Your data stays on your devices and in your own Google Sheet if you turn on sync · Not medical advice — check with your doctor before big changes.</footer>
 </div>
 
 <!-- dialogs -->
@@ -1143,6 +1154,17 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
       </div>
       <div style="margin-top:10px"><button type="button" class="btn sm" id="cGo">Calculate</button></div>
       <div class="calc-out" id="cOut"></div>
+    </details>
+    <details class="calc" id="syBox">
+      <summary>☁️ Sync phone &amp; computer</summary>
+      <p class="sy-state" id="syState"></p>
+      <div id="syForm">
+        <p class="bk-note">Paste your sync code to keep this device and your Google Sheet in step. Do it once on each device.</p>
+        <label class="sy-label">Sync code<input type="text" id="syCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec#…"></label>
+        <div class="bk-row" style="margin-top:10px"><button type="button" class="btn sm" id="syConnect">Connect</button></div>
+      </div>
+      <div id="syConn" hidden><div class="bk-row"><button type="button" class="btn sm" id="syNow">⟳ Sync now</button><button type="button" class="btn ghost sm" id="syOff">Disconnect</button></div></div>
+      <div class="calc-out" id="syMsg"></div>
     </details>
     <details class="calc" id="bkBox">
       <summary>💾 Backup &amp; move to another device</summary>
@@ -1335,7 +1357,7 @@ if(!Array.isArray(S.sleepSteps)) S.sleepSteps=SLEEP_DEFAULT.map(x=>Object.assign
 else S.sleepSteps.forEach(st=>{const d=SLEEP_DEFAULT.find(x=>x.id===st.id);if(d){st.e=d.e;st.t=d.t;st.d=d.d}});
 if(!Array.isArray(S.walks)) S.walks=WALK_DEFAULT.map(x=>Object.assign({},x));
 if(!S.rx||typeof S.rx!=='object'||Array.isArray(S.rx)) S.rx={};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{syQueue()}catch(e){}}
 function D(k){k=k||dkey();if(!S.days[k])S.days[k]={meals:[],water:0,walkX:0,walks:{},stand:0,work:[],sleep:{},slept:null};const d=S.days[k];d.meals=d.meals||[];d.walks=d.walks||{};d.work=d.work||[];d.moves=d.moves||[];d.sleep=d.sleep||{};return d}
 const kcalOf=d=>d.meals.reduce((a,m)=>a+m.k,0);
 const protOf=d=>d.meals.reduce((a,m)=>a+m.p,0);
@@ -1894,6 +1916,108 @@ function minuteTick(){if(dkey()!==lastDay){lastDay=dkey();renderAll();return}gre
  const n=nowMin(),nl=$('#ribbon .rb-now');if(nl){if(n>R0&&n<R1)nl.style.left=rx(n)+'%';else nl.remove()}}
 function renderAll(){greet();renderKPIs();renderFood();renderSleep();renderTips();renderExercise()}
 
+/* ============================== cloud sync (your Google Sheet) ============================== */
+const SYNC_KEY='myHealthPlan.sync';
+const SY_LOCAL=['tab','theme'];
+const SY_TOP=['weights','sleepSteps','walks','shop','shopDone','rx'];
+let SY={};try{SY=JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){SY={}}
+SY.base=SY.base||{};SY.brev=SY.brev||{};SY.rev=SY.rev||0;
+let syBusy=false,syAgain=false,syTimer=0,syErr='',syPending=false;
+function sySave(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(SY))}catch(e){}}
+function syOn(){return !!(SY.url&&SY.s)}
+function syUnits(){const u={},st={};Object.keys(S.settings).forEach(k=>{if(!SY_LOCAL.includes(k))st[k]=S.settings[k]});u.settings=st;SY_TOP.forEach(k=>{u[k]=S[k]});Object.keys(S.days).forEach(k=>{u['day:'+k]=S.days[k]});return u}
+function syApply(k,v){if(k==='settings'){if(!v||typeof v!=='object')return;const keep={};SY_LOCAL.forEach(x=>{keep[x]=S.settings[x]});S.settings=Object.assign({},DEF.settings,v,keep)}
+ else if(k.indexOf('day:')===0){if(v&&typeof v==='object')S.days[k.slice(4)]=v}
+ else if(SY_TOP.includes(k)){if(k==='rx'?(v&&typeof v==='object'&&!Array.isArray(v)):Array.isArray(v))S[k]=v}}
+/* three-way merge: base = last version both sides agreed on (undefined on first contact) */
+const syObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const syEq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function syKey(x,u){if(!x||typeof x!=='object')return 'v'+JSON.stringify(x);if((u==='walks'||u==='sleepSteps')&&x.id!=null)return 'i'+x.id;if(u==='weights'&&x.d)return 'd'+x.d;if(typeof x.t==='number')return 't'+x.t;return 'j'+JSON.stringify(x)}
+function syMerge(b,l,r,u){
+ if(syEq(l,r))return l;
+ if(b!==undefined){if(syEq(l,b))return r;if(syEq(r,b))return l}
+ if(syObj(l)&&syObj(r)){const bb=syObj(b)?b:null,o={};
+  new Set(Object.keys(l).concat(Object.keys(r))).forEach(k=>{let v;
+   if(!(k in l))v=bb&&(k in bb)?undefined:r[k];
+   else if(!(k in r))v=bb&&(k in bb)?undefined:l[k];
+   else v=syMerge(bb?bb[k]:undefined,l[k],r[k],u);
+   if(v!==undefined)o[k]=v});return o}
+ if(Array.isArray(l)&&Array.isArray(r)){const first=!Array.isArray(b);
+  const grp=a=>{const m=new Map();a.forEach(x=>{const k=syKey(x,u);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return m};
+  const B=grp(first?[]:b),L=grp(l),R=grp(r),out=[],done=new Set();
+  const emit=k=>{if(done.has(k))return;done.add(k);const bl=B.get(k)||[],ll=L.get(k)||[],rl=R.get(k)||[];
+   const n=first?Math.max(ll.length,rl.length):Math.max(0,Math.min(ll.length+rl.length-bl.length,Math.max(ll.length,rl.length)));
+   for(let i=0;i<n;i++){const lv=ll[i],rv=rl[i];out.push(lv!==undefined&&rv!==undefined?syMerge(first?undefined:bl[i],lv,rv,u):lv!==undefined?lv:rv)}};
+  l.forEach(x=>emit(syKey(x,u)));r.forEach(x=>emit(syKey(x,u)));return out}
+ if(b===undefined){const day=u.indexOf('day:')===0;
+  if(l==null)return r;if(r==null)return l;
+  if(day&&typeof l==='number'&&typeof r==='number')return Math.max(l,r);
+  if(day&&typeof l==='boolean')return l||r;
+  return day?l:r}
+ return l}
+/* readable numbers for the Days tab of the sheet */
+function sySum(k){const raw=S.days[k];if(!raw)return null;const d=Object.assign({meals:[],walks:{},work:[],moves:[],sleep:{},water:0,stand:0,walkX:0},raw);
+ const p=k.split('-').map(Number),y=new Date(p[0],p[1]-1,p[2]-1),prev=S.days[dkey(y)];
+ const sl=d.slept||(prev&&prev.sleptNext)||null;
+ return {score:habits(d).filter(h=>h.ok).length,kcal:kcalOf(d),protein:protOf(d),water:d.water||0,walk:walkOf(d),stand:d.stand||0,
+  workouts:d.work.map(w=>(ROUTINES.find(r=>r.id===w.id)||{n:w.id}).n).join(', '),moves:d.moves.length,
+  exMin:Math.round(d.work.reduce((a,w)=>a+(w.min||0),0)+d.moves.reduce((a,m)=>a+(m.min||0),0)),
+  winddown:Math.round(sleepPctOf(d)*100),sleep:sl?Math.round(sl*10)/10:''}}
+function syDirty(){const u=syUnits(),out=[];Object.keys(u).forEach(k=>{const j=JSON.stringify(u[k]);if(j!==undefined&&j!==SY.base[k])out.push([k,j])});return out}
+function syBody(push){return JSON.stringify({s:SY.s,since:SY.rev,push})}
+function syPushList(){return syDirty().map(([k,j])=>{const o={k,v:j,base:SY.brev[k]||0};if(k.indexOf('day:')===0)o.sum=sySum(k.slice(4));return o})}
+async function syRun(){
+ if(!syOn())return;if(syBusy){syAgain=true;return}
+ if(navigator.onLine===false){syErr='offline';syUI();return}
+ syBusy=true;syUI();let got=false;
+ try{for(let round=0;round<4;round++){
+   const push=syPushList();
+   const res=await fetch(SY.url,{method:'POST',body:syBody(push),redirect:'follow'});
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   let j;try{j=await res.json()}catch(e){throw new Error('the web app is not shared with "Anyone"')}if(!j.ok)throw new Error(j.error||'sync failed');
+   const w=j.written||{};
+   push.forEach(p=>{if(w[p.k]){SY.base[p.k]=p.v;SY.brev[p.k]=w[p.k]}});
+   (j.rows||[]).forEach(row=>{if(!row||typeof row.k!=='string'||w[row.k]||row.rev<=(SY.brev[row.k]||0))return;let rv;try{rv=JSON.parse(row.v)}catch(e){return}
+    const cur=syUnits()[row.k],curJ=cur===undefined?undefined:JSON.stringify(cur);
+    let next=rv;
+    if(curJ!==undefined&&curJ!==SY.base[row.k]&&curJ!==row.v){let b;try{b=SY.base[row.k]===undefined?undefined:JSON.parse(SY.base[row.k])}catch(e){}next=syMerge(b,cur,rv,row.k)}
+    if(JSON.stringify(next)!==curJ){syApply(row.k,next);got=true}
+    SY.base[row.k]=row.v;SY.brev[row.k]=row.rev});
+   SY.rev=Math.max(SY.rev,Number(j.rev)||0);SY.last=Date.now();sySave();
+   if(!syDirty().length)break}
+  syErr=''}
+ catch(e){syErr=navigator.onLine===false?'offline':(e&&e.message)||'error'}
+ finally{syBusy=false;if(got){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syRender()}syUI();if(syAgain){syAgain=false;syQueue(800)}}}
+function syQueue(ms){if(!syOn())return;syUI();clearTimeout(syTimer);syTimer=setTimeout(syRun,ms==null?2500:ms)}
+function syFlush(){if(!syOn()||navigator.onLine===false)return;const push=syPushList();if(!push.length)return;const body=syBody(push);if(body.length>60000)return;try{fetch(SY.url,{method:'POST',body,keepalive:true})}catch(e){}}
+function syRender(){const ae=document.activeElement;if(document.querySelector('dialog[open]')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))){syPending=true;return}syPending=false;renderAll();toast('☁️ Updated from your other device')}
+function syAgo(t){if(!t)return 'never';const s=Math.round((Date.now()-t)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':new Date(t).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}
+function syUI(){const b=$('#syncBtn');if(!b)return;const on=syOn(),waiting=on?syDirty().length:0;
+ let ic='☁️',st,cls='';
+ if(!on){cls='off';st='Not connected. Your log is saved on this device only.'}
+ else if(syBusy){cls='busy';st='Syncing…'}
+ else if(syErr==='offline'){cls='warn';st='Offline. '+(waiting?waiting+' change'+(waiting>1?'s':'')+' will sync when you are back online.':'Everything is saved on this device.')}
+ else if(syErr){cls='warn';ic='⚠️';st='Could not reach your sheet ('+syErr+'). It will try again.'}
+ else{cls='ok';st='Connected to your Google Sheet · synced '+syAgo(SY.last)+(waiting?' · '+waiting+' waiting':'')}
+ b.textContent=ic;b.className='icon-btn sync-btn '+cls;b.title=st;b.setAttribute('aria-label','Sync: '+st);
+ const p=$('#syState');if(p){p.textContent=st;p.className='sy-state '+cls}const sn=$('#saveNote');if(sn)sn.textContent=(on?'Synced with your Google Sheet':'Saved on this device')+' · resets every day';
+ const f=$('#syForm'),c=$('#syConn');if(f&&c){f.hidden=on;c.hidden=!on}}
+function syParse(code){code=String(code||'').trim();const m=code.match(/^(https:\/\/script\.google(?:usercontent)?\.com\/[^\s#]+)#([A-Za-z0-9_-]{16,})$/);return m?{url:m[1],s:m[2]}:null}
+async function syConnect(code){const c=syParse(code);if(!c){$('#syMsg').textContent='⚠️ That code does not look right. It should start with https://script.google.com/ and contain a # followed by your key.';return false}
+ SY={url:c.url,s:c.s,base:{},brev:{},rev:0};sySave();$('#syMsg').textContent='Connecting…';await syRun();
+ if(syErr){$('#syMsg').textContent='⚠️ Could not connect: '+syErr+'.';SY={base:{},brev:{},rev:0};sySave();syUI();return false}
+ $('#syMsg').textContent='✅ Connected. Everything on this device is now in your sheet.';toast('☁️ Sync is on');return true}
+$('#syConnect').addEventListener('click',()=>syConnect($('#syCode').value));
+$('#syNow').addEventListener('click',()=>syRun());
+$('#syOff').addEventListener('click',()=>{if(!confirm('Stop syncing this device? Your data stays on this device and in the sheet.'))return;SY={base:{},brev:{},rev:0};sySave();$('#syMsg').textContent='Sync is off on this device.';syUI()});
+$('#syncBtn').addEventListener('click',()=>{$('#targetsBtn').click();const box=$('#syBox');box.open=true;setTimeout(()=>box.scrollIntoView({block:'nearest',behavior:'smooth'}),60)});
+$$('dialog').forEach(dl=>dl.addEventListener('close',()=>{if(syPending)setTimeout(()=>{if(syPending)syRender()},300)}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syRun();else syFlush()});
+addEventListener('pagehide',syFlush);
+addEventListener('online',()=>syRun());addEventListener('offline',()=>{syErr='offline';syUI()});
+setInterval(()=>{if(document.visibilityState==='visible')syRun()},45000);
+setInterval(syUI,30000);
+
 /* backup / restore */
 function bkStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 $('#bkSave').addEventListener('click',async()=>{const name='health-plan-backup-'+bkStamp()+'.json';const blob=new Blob([JSON.stringify({app:KEY,saved:new Date().toISOString(),data:S},null,1)],{type:'application/json'});
@@ -1916,6 +2040,9 @@ setTab(TABS.includes(location.hash.slice(1))?location.hash.slice(1):S.settings.t
 watchReveal();requestAnimationFrame(figLoop);
 setInterval(minuteTick,30000);setInterval(updateTonight,1000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
+$('#syCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();syConnect($('#syCode').value)}});
+{const m=location.hash.match(/^#sync=(.+)$/);if(m){history.replaceState(null,'',location.pathname+location.search);const code=decodeURIComponent(m[1]);$('#targetsBtn').click();$('#syBox').open=true;$('#syCode').value=code;syConnect(code)}else syRun()}
+syUI();
 </script>
 </body>
 </html>
