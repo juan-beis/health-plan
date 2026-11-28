@@ -1922,7 +1922,7 @@ const SY_LOCAL=['tab','theme'];
 const SY_TOP=['weights','sleepSteps','walks','shop','shopDone','rx'];
 let SY={};try{SY=JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){SY={}}
 SY.base=SY.base||{};SY.brev=SY.brev||{};SY.rev=SY.rev||0;
-let syBusy=false,syAgain=false,syTimer=0,syErr='',syPending=false;
+let syBusy=false,syAgain=false,syTimer=0,syErr='',syPending=false,syAgent=[];
 function sySave(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(SY))}catch(e){}}
 function syOn(){return !!(SY.url&&SY.s)}
 function syUnits(){const u={},st={};Object.keys(S.settings).forEach(k=>{if(!SY_LOCAL.includes(k))st[k]=S.settings[k]});u.settings=st;SY_TOP.forEach(k=>{u[k]=S[k]});Object.keys(S.days).forEach(k=>{u['day:'+k]=S.days[k]});return u}
@@ -1964,33 +1964,33 @@ function sySum(k){const raw=S.days[k];if(!raw)return null;const d=Object.assign(
   exMin:Math.round(d.work.reduce((a,w)=>a+(w.min||0),0)+d.moves.reduce((a,m)=>a+(m.min||0),0)),
   winddown:Math.round(sleepPctOf(d)*100),sleep:sl?Math.round(sl*10)/10:''}}
 function syDirty(){const u=syUnits(),out=[];Object.keys(u).forEach(k=>{const j=JSON.stringify(u[k]);if(j!==undefined&&j!==SY.base[k])out.push([k,j])});return out}
-function syBody(push){return JSON.stringify({s:SY.s,since:SY.rev,push})}
+function syBody(push,sent){const sums=(sent||[]).filter(d=>S.days[d]).map(d=>({d,sum:sySum(d)}));return JSON.stringify({s:SY.s,since:SY.rev,push,sums})}
 function syPushList(){return syDirty().map(([k,j])=>{const o={k,v:j,base:SY.brev[k]||0};if(k.indexOf('day:')===0)o.sum=sySum(k.slice(4));return o})}
 async function syRun(){
  if(!syOn())return;if(syBusy){syAgain=true;return}
  if(navigator.onLine===false){syErr='offline';syUI();return}
  syBusy=true;syUI();let got=false;
  try{for(let round=0;round<4;round++){
-   const push=syPushList();
-   const res=await fetch(SY.url,{method:'POST',body:syBody(push),redirect:'follow'});
+   const push=syPushList(),sent=(SY.sumq||[]).slice();
+   const res=await fetch(SY.url,{method:'POST',body:syBody(push,sent),redirect:'follow'});
    if(!res.ok)throw new Error('HTTP '+res.status);
    let j;try{j=await res.json()}catch(e){throw new Error('the web app is not shared with "Anyone"')}if(!j.ok)throw new Error(j.error||'sync failed');
-   const w=j.written||{};
+   const w=j.written||{};SY.sumq=(SY.sumq||[]).filter(d=>!sent.includes(d));
    push.forEach(p=>{if(w[p.k]){SY.base[p.k]=p.v;SY.brev[p.k]=w[p.k]}});
    (j.rows||[]).forEach(row=>{if(!row||typeof row.k!=='string'||w[row.k]||row.rev<=(SY.brev[row.k]||0))return;let rv;try{rv=JSON.parse(row.v)}catch(e){return}
     const cur=syUnits()[row.k],curJ=cur===undefined?undefined:JSON.stringify(cur);
     let next=rv;
     if(curJ!==undefined&&curJ!==SY.base[row.k]&&curJ!==row.v){let b;try{b=SY.base[row.k]===undefined?undefined:JSON.parse(SY.base[row.k])}catch(e){}next=syMerge(b,cur,rv,row.k)}
-    if(JSON.stringify(next)!==curJ){syApply(row.k,next);got=true}
-    SY.base[row.k]=row.v;SY.brev[row.k]=row.rev});
+    if(JSON.stringify(next)!==curJ){if(row.k.indexOf('day:')===0&&next&&Array.isArray(next.meals)){const had=new Set(((cur&&cur.meals)||[]).map(m=>m.t));next.meals.forEach(m=>{if(m.src==='agent'&&!had.has(m.t))syAgent.push(m)})}syApply(row.k,next);got=true}
+    SY.base[row.k]=row.v;SY.brev[row.k]=row.rev;if(row.k.indexOf('day:')===0&&!SY.sumq.includes(row.k.slice(4)))SY.sumq.push(row.k.slice(4))});
    SY.rev=Math.max(SY.rev,Number(j.rev)||0);SY.last=Date.now();sySave();
-   if(!syDirty().length)break}
+   if(!syDirty().length&&!SY.sumq.length)break}
   syErr=''}
  catch(e){syErr=navigator.onLine===false?'offline':(e&&e.message)||'error'}
  finally{syBusy=false;if(got){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syRender()}syUI();if(syAgain){syAgain=false;syQueue(800)}}}
 function syQueue(ms){if(!syOn())return;syUI();clearTimeout(syTimer);syTimer=setTimeout(syRun,ms==null?2500:ms)}
 function syFlush(){if(!syOn()||navigator.onLine===false)return;const push=syPushList();if(!push.length)return;const body=syBody(push);if(body.length>60000)return;try{fetch(SY.url,{method:'POST',body,keepalive:true})}catch(e){}}
-function syRender(){const ae=document.activeElement;if(document.querySelector('dialog[open]')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))){syPending=true;return}syPending=false;renderAll();toast('☁️ Updated from your other device')}
+function syRender(){const ae=document.activeElement;if(document.querySelector('dialog[open]')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))){syPending=true;return}syPending=false;renderAll();if(syAgent.length){const n=syAgent.map(m=>String(m.n).replace(/^📸 /,'')),k=syAgent.reduce((a,m)=>a+(m.k||0),0);toast('📸 Your assistant logged '+(n.length>2?n.slice(0,2).join(', ')+' +'+(n.length-2)+' more':n.join(' & '))+' · '+nf(k)+' kcal');syAgent=[]}else toast('☁️ Updated from your other device')}
 function syAgo(t){if(!t)return 'never';const s=Math.round((Date.now()-t)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':new Date(t).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}
 function syUI(){const b=$('#syncBtn');if(!b)return;const on=syOn(),waiting=on?syDirty().length:0;
  let ic='☁️',st,cls='';

@@ -1,6 +1,6 @@
 // Offline support: show the saved copy instantly, refresh it in the background.
 // Bump VERSION when you want every phone to drop its old cache.
-const VERSION = 'hp-v2';
+const VERSION = 'hp-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
