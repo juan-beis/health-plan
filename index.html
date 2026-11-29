@@ -9,8 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Health">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F5F3EC" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F3EC">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <script>document.documentElement.classList.add('js')</script>
@@ -29,15 +28,6 @@
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
   --font-d:'Fraunces',Georgia,serif; --font:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0D1110; --bg2:#121816; --surface:#161C1A; --surface2:#1D2421; --ink:#ECF1EE; --ink2:#A4AFA9; --ink3:#6E7974; --line:#27302C;
-    --food:#4CC47F; --food-soft:#16301F; --sleep:#9391FF; --sleep-soft:#1E1E3C; --ex:#FF7D57; --ex-soft:#3A1E15;
-    --amber:#F2B33D; --amber-soft:#382B10; --danger:#FF6B6B; --on-accent:#0D1110;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6); --shadow-lg:0 24px 60px -20px rgba(0,0,0,.8);
-    color-scheme:dark;
-  }
 }
 :root[data-theme="dark"]{
   --bg:#0D1110; --bg2:#121816; --surface:#161C1A; --surface2:#1D2421; --ink:#ECF1EE; --ink2:#A4AFA9; --ink3:#6E7974; --line:#27302C;
@@ -62,7 +52,7 @@ ul,ol{margin:0;padding:0}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 120px;position:relative;z-index:1}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 120px;position:relative;z-index:1}
 .muted{color:var(--ink2)} .small{font-size:.85rem} .num{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -108,24 +98,17 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .stagger>*{animation:fadeUp .55s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
 
-/* hero */
-.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
-.hero h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:700;letter-spacing:-.025em}
-.hero h1 em{font-style:italic;font-weight:500;color:var(--food)}
-.hero .sub{max-width:560px;color:var(--ink2);margin-top:10px;font-size:1.05rem}
-.hero-actions{display:flex;gap:8px;align-items:center}
-.eyebrow{font-weight:600;color:var(--ink2);margin-bottom:6px;display:flex;gap:8px;align-items:center}
-.next-up{margin-top:18px;display:inline-flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);transition:transform .25s var(--spring)}
-.next-up:hover{transform:translateY(-2px)}
-.next-up b{font-weight:700}
-.next-up .in{background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700}
+/* top bar */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.topbar .today{font-weight:700;color:var(--ink2);font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero-actions{display:flex;gap:8px;align-items:center;flex:none}
 
 /* KPI */
 .kpi-title{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 12px;gap:12px;flex-wrap:wrap}
 .kpi-title h2{font-size:1.4rem}
-.kpi-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.kpi-grid{display:grid;grid-template-columns:1fr;gap:14px;grid-auto-flow:dense}
 @media(min-width:620px){.kpi-grid{grid-template-columns:1fr 1fr}.kpi.score{grid-column:1/-1}}
-@media(min-width:1000px){.kpi-grid{grid-template-columns:1.25fr 1fr 1fr 1fr}.kpi.score{grid-column:auto;grid-row:span 2}}
+@media(min-width:1000px){.kpi-grid{grid-template-columns:1.25fr 1fr 1fr 1fr}.kpi.score{grid-column:4;grid-row:1/span 2}}
 .kpi{display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s}
 .kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
 .kpi::after{content:"";position:absolute;inset:auto -30% -60% auto;width:160px;height:160px;border-radius:50%;background:var(--accent-soft);opacity:.7;z-index:0;transition:transform .6s var(--ease)}
@@ -671,13 +654,8 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <div class="wrap">
-  <header class="hero reveal">
-    <div>
-      <p class="eyebrow"><span id="greet">Hello</span> · <span id="todayLabel"></span></p>
-      <h1>Feel <em>lighter</em>, sleep deeper, move better.</h1>
-      <p class="sub">Fuller plates on fewer calories, lights out by <b id="heroBed">11:00 pm</b>, and daily movement that protects your back.</p>
-      <button class="next-up" id="nextUp" type="button"></button>
-    </div>
+  <header class="topbar">
+    <p class="today" id="todayLabel"></p>
     <div class="hero-actions">
       <button class="icon-btn sync-btn off" id="syncBtn" type="button" aria-label="Sync">☁️</button>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙</button>
@@ -685,12 +663,49 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
     </div>
   </header>
 
-  <!-- ================= KPI TRACKER ================= -->
-  <div class="kpi-title reveal">
-    <h2>Today’s tracker</h2>
-    <span class="muted small" id="saveNote">Saved on this device · resets every day</span>
-  </div>
   <section class="kpi-grid" aria-label="KPI tracker">
+    <article class="card kpi reveal" data-c="food">
+      <div class="kpi-head"><h3>🔥 Calories</h3><button class="link" id="kcalReset" type="button">reset</button></div>
+      <div class="dual">
+        <div class="mini">
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42" stroke-width="10"/><circle class="fg" id="kcalRing" cx="50" cy="50" r="42" stroke-width="10"/></svg>
+          <div class="ring-label"><b class="num" id="kcalNum">0</b><span id="kcalOf">/ 1700</span></div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <p class="small muted">left today</p>
+          <b class="num" id="kcalLeft" style="font-family:var(--font-d);font-size:1.6rem">1700</b>
+          <div class="bar-label"><span>🥩 Prot.</span><span class="num" id="protNum">0 / 120 g</span></div>
+          <div class="progress"><i id="protBar"></i></div>
+        </div>
+      </div>
+      <form class="inline-form" id="kcalForm">
+        <input type="number" min="0" max="3000" id="kcalIn" placeholder="kcal" aria-label="Calories">
+        <input type="number" min="0" max="300" id="protIn" placeholder="prot. g" aria-label="Protein grams">
+        <button class="btn xs" type="submit">Add</button>
+      </form>
+    </article>
+
+    <article class="card kpi reveal" data-c="ex">
+      <div class="kpi-head"><h3>🏋️ Movement</h3><button class="plus-btn" id="standPlus" type="button" aria-label="Add a stand break">+</button></div>
+      <div class="row"><span class="small muted">Stand breaks</span><b class="num" id="standNum">0 / 6</b></div>
+      <div class="progress"><i id="standBar"></i></div>
+      <div class="row"><span class="small muted">Workout today</span><b id="workNum">—</b></div>
+      <button class="btn sm" id="goWorkout" type="button">▶ Start a workout</button>
+    </article>
+
+    <article class="card kpi reveal" data-c="sleep">
+      <div class="kpi-head"><h3>💧 Water</h3><span class="pill num" id="waterNum">0 / 8</span></div>
+      <div class="glasses" id="glasses"></div>
+      <p class="hint">Tap a glass to fill it. ~250 ml each.</p>
+    </article>
+
+    <article class="card kpi reveal" data-c="ex">
+      <div class="kpi-head"><h3>🚶 Walking</h3><button class="plus-btn" id="walkPlus" type="button" aria-label="Add 5 walking minutes">+</button></div>
+      <div class="big-num"><b class="num" id="walkNum">0</b><small id="walkOf">/ 30 min</small></div>
+      <div class="progress"><i id="walkBar"></i></div>
+      <p class="hint" id="walkSteps">≈ 0 steps from planned walks</p>
+    </article>
+
     <article class="card kpi score reveal" data-c="food">
       <div class="kpi-head"><h3>🏆 Daily score</h3><span class="pill" id="streakPill">🔥 0-day streak</span></div>
       <div class="score-body">
@@ -715,47 +730,6 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
         <input type="number" step="0.5" min="40" max="200" id="waistIn" placeholder="waist" aria-label="Waist in cm">
         <button class="btn xs" type="submit">Log</button>
       </form>
-    </article>
-
-    <article class="card kpi reveal" data-c="food">
-      <div class="kpi-head"><h3>🔥 Calories</h3><button class="link" id="kcalReset" type="button">reset</button></div>
-      <div class="dual">
-        <div class="mini">
-          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42" stroke-width="10"/><circle class="fg" id="kcalRing" cx="50" cy="50" r="42" stroke-width="10"/></svg>
-          <div class="ring-label"><b class="num" id="kcalNum">0</b><span id="kcalOf">/ 1700</span></div>
-        </div>
-        <div style="flex:1;min-width:0">
-          <p class="small muted">left today</p>
-          <b class="num" id="kcalLeft" style="font-family:var(--font-d);font-size:1.6rem">1700</b>
-          <div class="bar-label"><span>🥩 Prot.</span><span class="num" id="protNum">0 / 120 g</span></div>
-          <div class="progress"><i id="protBar"></i></div>
-        </div>
-      </div>
-      <form class="inline-form" id="kcalForm">
-        <input type="number" min="0" max="3000" id="kcalIn" placeholder="kcal" aria-label="Calories">
-        <input type="number" min="0" max="300" id="protIn" placeholder="prot. g" aria-label="Protein grams">
-        <button class="btn xs" type="submit">Add</button>
-      </form>
-    </article>
-
-    <article class="card kpi reveal" data-c="sleep">
-      <div class="kpi-head"><h3>💧 Water</h3><span class="pill num" id="waterNum">0 / 8</span></div>
-      <div class="glasses" id="glasses"></div>
-      <p class="hint">Tap a glass to fill it. ~250 ml each.</p>
-    </article>
-
-    <article class="card kpi reveal" data-c="ex">
-      <div class="kpi-head"><h3>🚶 Walking</h3><button class="plus-btn" id="walkPlus" type="button" aria-label="Add 5 walking minutes">+</button></div>
-      <div class="big-num"><b class="num" id="walkNum">0</b><small id="walkOf">/ 30 min</small></div>
-      <div class="progress"><i id="walkBar"></i></div>
-      <p class="hint" id="walkSteps">≈ 0 steps from planned walks</p>
-    </article>
-
-    <article class="card kpi reveal" data-c="ex">
-      <div class="kpi-head"><h3>🏋️ Movement</h3><button class="plus-btn" id="standPlus" type="button" aria-label="Add a stand break">+</button></div>
-      <div class="row"><span class="small muted">Stand breaks</span><b class="num" id="standNum">0 / 6</b></div>
-      <div class="progress"><i id="standBar"></i></div>
-      <div class="row"><span class="small muted">Workout today</span><b id="workNum">—</b></div>
     </article>
 
     <article class="card kpi reveal" data-c="sleep">
@@ -1388,7 +1362,7 @@ function fxLoop(){fxc.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p
 function burstAt(el,n){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n||40)}
 
 /* ============================== header & KPIs ============================== */
-function greet(){const h=new Date().getHours();$('#greet').textContent=h<5?'Still up? 🌙':h<12?'Good morning ☀️':h<18?'Good afternoon 🌤️':'Good evening 🌆';$('#todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}
+function greet(){$('#todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
 function streak(){let n=0;const d=new Date();for(let i=0;i<365;i++){const k=dkey(d);const day=S.days[k];const met=day?habits(day).filter(h=>h.ok).length:0;if(met>=4)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
 function renderKPIs(){
  const s=S.settings,d=D();
@@ -1424,7 +1398,6 @@ function renderKPIs(){
  const sp=sleepPctOf(d);setRing($('#sleepRing'),sp);$('#sleepPct').textContent=Math.round(sp*100)+'%';$('#bedPill').textContent='bed '+fmt(toMin(s.bedtime));
  const y=new Date();y.setDate(y.getDate()-1);const sl=d.slept||(S.days[dkey(y)]&&S.days[dkey(y)].sleptNext);
  $('#sleptNum').textContent=sl?sl.toFixed(1)+' h':'—';$('#sleptHint').textContent=sl?(sl>=7?'Great — that’s the target 🎉':'Aim for 7 h+'):'Log it in the Sleep tab';
- $('#heroBed').textContent=fmt(toMin(s.bedtime));
  nextUp();
 }
 function drawSpark(pts){const svg=$('#wSpark');if(pts.length<2){svg.innerHTML='<text x="0" y="28" fill="currentColor" style="font-size:11px;opacity:.5">Log 2+ weigh-ins to see your trend</text>';return}
@@ -1433,7 +1406,7 @@ function drawSpark(pts){const svg=$('#wSpark');if(pts.length<2){svg.innerHTML='<
  svg.innerHTML='<path class="area" d="'+line+'L200 46L0 46Z"/><path class="line" d="'+line+'"/><circle r="3.5" cx="'+X(pts.length-1)+'" cy="'+Y(pts[pts.length-1].w)+'"/>'}
 function events(){const ev=[];FOOD_PLAN.forEach(f=>ev.push({m:toMin(f.at),e:f.e,t:f.t.split(' — ')[0],tab:'food'}));S.walks.forEach(w=>ev.push({m:w.at,e:'🚶',t:w.dur+'-min walk',tab:'exercise'}));const B=toMin(S.settings.bedtime);S.sleepSteps.filter(s=>s.on&&s.id!=='din'&&s.id!=='walk').forEach(s=>ev.push({m:((B+s.off)%1440+1440)%1440,e:s.e,t:s.t,tab:'sleep'}));return ev.sort((a,b)=>a.m-b.m)}
 function nextUp(){const n=nowMin(),ev=events();let x=ev.find(e=>e.m>n);let diff;if(x)diff=x.m-n;else{x=ev[0];diff=x.m+1440-n}
- const b=$('#nextUp');b.dataset.tab=x.tab;b.innerHTML='<span>Next: <b>'+x.e+' '+esc(x.t)+'</b> at '+fmt(x.m)+'</span><span class="in">in '+(diff<60?Math.ceil(diff)+' min':Math.floor(diff/60)+'h '+pad(Math.floor(diff%60))+'m')+'</span>'}
+ const b=$('#nextUp');if(!b)return;b.dataset.tab=x.tab;b.innerHTML='<span>Next: <b>'+x.e+' '+esc(x.t)+'</b> at '+fmt(x.m)+'</span><span class="in">in '+(diff<60?Math.ceil(diff)+' min':Math.floor(diff/60)+'h '+pad(Math.floor(diff%60))+'m')+'</span>'}
 
 /* ============================== FOOD ============================== */
 function budgetFor(key){const b=BUDGET.find(x=>x.k===key);return b?Math.round(S.settings.kcal*b.p/10)*10:0}
@@ -1586,7 +1559,6 @@ const mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const rgba=(c,a)=>'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(a==null?1:a)+')';
 function figCol(){if(FC)return FC;const cs=getComputedStyle(document.documentElement),g=k=>hexRGB(cs.getPropertyValue(k));const surf=g('--surface');FC={ink:g('--ink'),ink2:g('--ink2'),ink3:g('--ink3'),ex:g('--ex'),sl:g('--sleep'),surf,surf2:g('--surface2'),soft:g('--ex-soft'),dark:surf[0]+surf[1]+surf[2]<300};return FC}
 function figRefresh(){FC=null;FIGS.forEach(f=>f.dirty=true)}
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',figRefresh)}catch(e){}
 
 /* camera */
 function mkCam(f,W,H){const y=f.yaw*D2R,p=f.pitch*D2R;return {cy:Math.cos(y),sy:Math.sin(y),cp:Math.cos(p),sp:Math.sin(p),k:Math.min(W,H)/222*(f.zoom||1),ox:W/2,oy:H*.48,D:560,py:88}}
@@ -1746,6 +1718,7 @@ $('#sitSnooze').addEventListener('click',()=>{$('#sitAlert').classList.remove('s
 function renderSitChips(){$('#sitChips').innerHTML=[30,45,60].map(m=>'<button class="chip" type="button" data-m="'+m+'" aria-pressed="'+(S.settings.sitEvery===m)+'">every '+m+' min</button>').join('')}
 $('#sitChips').addEventListener('click',e=>{const c=e.target.closest('[data-m]');if(!c)return;S.settings.sitEvery=+c.dataset.m;save();renderSitChips();sitPause();sit.left=S.settings.sitEvery*60;sitRender();renderRibbon()});
 $('#walkPlus').addEventListener('click',e=>{D().walkX=(D().walkX||0)+5;commit();renderWalkList();burstAt(e.currentTarget,14)});
+$('#goWorkout').addEventListener('click',()=>{setTab('exercise');const t=$('#tab-exercise');scrollTo({top:t.getBoundingClientRect().top+scrollY-12,behavior:RM?'auto':'smooth'})});
 $('#standPlus').addEventListener('click',e=>{D().stand++;commit();burstAt(e.currentTarget,14)});
 
 /* week plan & routines */
@@ -1889,8 +1862,8 @@ $('#cGo').addEventListener('click',()=>{const sx=$('#cSex').value,a=+$('#cAge').
  $('#cUse').addEventListener('click',()=>{const f=$('#tForm');f.elements.kcal.value=tgt;f.elements.protein.value=pro;toast('Filled in — press Save')})});
 
 /* theme */
-function applyTheme(){const t=S.settings.theme;if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;const dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('#themeBtn').textContent=dark?'☀️':'🌙';$$('meta[name=theme-color]').forEach(m=>m.content=dark?'#0D1110':'#F5F3EC');figRefresh()}
-$('#themeBtn').addEventListener('click',()=>{const dark=S.settings.theme?S.settings.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.settings.theme=dark?'light':'dark';save();applyTheme()});
+function applyTheme(){const dark=S.settings.theme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('#themeBtn').textContent=dark?'☀️':'🌙';$$('meta[name=theme-color]').forEach(m=>m.content=dark?'#0D1110':'#F5F3EC');figRefresh()}
+$('#themeBtn').addEventListener('click',()=>{S.settings.theme=S.settings.theme==='dark'?'light':'dark';save();applyTheme()});
 
 /* tabs */
 const TABS=['food','sleep','exercise'];
@@ -1900,7 +1873,6 @@ function setTab(name,scroll){if(!TABS.includes(name))name='food';document.body.d
  if(scroll){const top=$('.tabs').getBoundingClientRect().top+scrollY-10;if(scrollY>top)scrollTo({top,behavior:RM?'auto':'smooth'})}watchReveal()}
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.dataset.tab,true)});
 $('.tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=TABS.indexOf(document.body.dataset.tab);const n=TABS[(i+(e.key==='ArrowRight'?1:2))%3];setTab(n);$('#t-'+n).focus()});
-$('#nextUp').addEventListener('click',e=>{setTab(e.currentTarget.dataset.tab,true)});
 addEventListener('resize',moveInd);
 
 /* reveal */
