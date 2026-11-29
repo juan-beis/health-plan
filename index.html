@@ -669,11 +669,11 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
       <div class="dual">
         <div class="mini">
           <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42" stroke-width="10"/><circle class="fg" id="kcalRing" cx="50" cy="50" r="42" stroke-width="10"/></svg>
-          <div class="ring-label"><b class="num" id="kcalNum">0</b><span id="kcalOf">/ 1700</span></div>
+          <div class="ring-label"><b class="num" id="kcalNum">0</b><span id="kcalOf">/ 1800</span></div>
         </div>
         <div style="flex:1;min-width:0">
           <p class="small muted">left today</p>
-          <b class="num" id="kcalLeft" style="font-family:var(--font-d);font-size:1.6rem">1700</b>
+          <b class="num" id="kcalLeft" style="font-family:var(--font-d);font-size:1.6rem">1800</b>
           <div class="bar-label"><span>🥩 Prot.</span><span class="num" id="protNum">0 / 120 g</span></div>
           <div class="progress"><i id="protBar"></i></div>
         </div>
@@ -773,7 +773,7 @@ footer{margin-top:60px;text-align:center;color:var(--ink3);font-size:.82rem}
             <div class="wb-labels"><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span></div>
           </div>
           <div class="card">
-            <div class="row"><h3 style="font-size:1.1rem">🎯 Calorie budget</h3><span class="pill num" id="budgetTotal">1700 kcal</span></div>
+            <div class="row"><h3 style="font-size:1.1rem">🎯 Calorie budget</h3><span class="pill num" id="budgetTotal">1800 kcal</span></div>
             <div class="budget" id="budgetBar"></div>
             <ul class="legend" id="budgetLegend"></ul>
           </div>
@@ -1322,7 +1322,7 @@ const SNACKS=[['march','March in place for 60 s, then 20 calf raises'],['hipflex
 
 /* ============================== state ============================== */
 const KEY='myHealthPlan.v1';
-const DEF={settings:{kcal:1700,protein:120,water:8,walkGoal:30,standGoal:6,bedtime:'23:00',sleepLen:7.5,startW:null,goalW:null,sitEvery:45,sound:true,theme:null,workStart:'09:00',workEnd:'18:00',tab:'food',voice:true},weights:[],days:{},sleepSteps:null,walks:null,shop:[],shopDone:[],rx:{}};
+const DEF={settings:{kcal:1800,protein:120,water:8,walkGoal:30,standGoal:6,bedtime:'23:00',sleepLen:7.5,startW:null,goalW:null,sitEvery:45,sound:true,theme:null,workStart:'09:00',workEnd:'18:00',tab:'food',voice:true},weights:[],days:{},sleepSteps:null,walks:null,shop:[],shopDone:[],rx:{}};
 let S={};
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S=Object.assign(JSON.parse(JSON.stringify(DEF)),S);
